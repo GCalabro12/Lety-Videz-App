@@ -225,7 +225,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.30';
+const VERSION = 'v1.31';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -315,11 +315,13 @@ function personasDe(c) {
     return m[2].split(/\s*,\s*|\s+y\s+/).map(n => n.trim()).filter(n => n && !/lety/i.test(n)).map(nombre => ({ nombre, rol }));
   });
 }
+const SIN_FILTRO = ['Norberto Calabró'];   // personas que no aparecen en «Filtrar por» (siguen saliendo en los créditos de las canciones)
 const DISCO_DE = {};          // id de vídeo -> disco
 const PERSONAS = {};          // nombre -> { nombre, roles, items:[{c, d, roles}] }
 DISCOS.forEach(d => d.canciones.forEach(c => {
   if (c[0]) DISCO_DE[c[0]] = d;
   personasDe(c).forEach(({ nombre, rol }) => {
+    if (SIN_FILTRO.includes(nombre)) return;   // quien no quiere salir en «Filtrar por»
     const p = PERSONAS[nombre] || (PERSONAS[nombre] = { nombre, roles: [], items: [] });
     if (!p.roles.includes(rol)) p.roles.push(rol);
     let it = p.items.find(x => x.c === c);
