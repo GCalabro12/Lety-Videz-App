@@ -55,6 +55,13 @@
   #ayuda .ayudaWa { border-color:var(--ebano); color:var(--ebano); }
   .ayudaDatos { font-size:.85rem; color:var(--gris); }
   .bio + .bio { margin-top:14px; }
+  /* Filtro por persona: quién canta o toca (Lety Vídez no aparece: está en todas) */
+  .notaFiltro { color:var(--gris); margin:-6px 0 14px; font-size:.95rem; }
+  .personas { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+  .persona { display:flex; flex-direction:column; gap:2px; background:var(--blanco); border:2px solid var(--ebano); border-radius:16px; padding:10px 14px; transition:border-color .15s, transform .15s; }
+  .persona:hover { border-color:var(--burdeos); transform:translateY(-2px); }
+  .persona b { font-family:var(--serif); font-size:1.25rem; font-weight:600; line-height:1.1; }
+  .persona small { color:var(--gris); }
   .bio div { display:none; padding:0 18px 8px; border-top:1px solid #e3d9c6; }
   .bio.open div { display:block; }
   .bio p { line-height:1.6; margin:14px 0; }
@@ -168,7 +175,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.19';
+const VERSION = 'v1.20';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -234,6 +241,34 @@ let cola = [], actual = -1, yt, ytListo = false, pendiente = null;
 const todas = DISCOS.flatMap(d => d.canciones.filter(c => c[0]).map(c => ({ c, d })));
 const hoy = todas[Math.floor(Date.now() / 864e5) % todas.length];
 
+// Quién canta o toca en cada canción. Sale de los créditos de cada canción, p. ej.
+// «Voz: Fernando Calabró · Percusión: Gisele Cornejo» o «Voces: Inés Jiménez y Norberto Calabró».
+// Lety Vídez no se cuenta: aparece en todas las canciones.
+const ROLES = { voz: 'voz', voces: 'voz', 'violín': 'violín', violin: 'violín', 'percusión': 'percusión' };
+function personasDe(c) {
+  if (!c[2]) return [];
+  return c[2].split('·').flatMap(parte => {
+    const m = parte.match(/^\s*([^:]+):\s*(.+?)\s*$/);
+    if (!m) return [];
+    const k = m[1].trim().toLowerCase(), rol = ROLES[k] || k;
+    return m[2].split(/\s*,\s*|\s+y\s+/).map(n => n.trim()).filter(n => n && !/lety/i.test(n)).map(nombre => ({ nombre, rol }));
+  });
+}
+const DISCO_DE = {};          // id de vídeo -> disco
+const PERSONAS = {};          // nombre -> { nombre, roles, items:[{c, d, roles}] }
+DISCOS.forEach(d => d.canciones.forEach(c => {
+  if (c[0]) DISCO_DE[c[0]] = d;
+  personasDe(c).forEach(({ nombre, rol }) => {
+    const p = PERSONAS[nombre] || (PERSONAS[nombre] = { nombre, roles: [], items: [] });
+    if (!p.roles.includes(rol)) p.roles.push(rol);
+    let it = p.items.find(x => x.c === c);
+    if (!it) p.items.push(it = { c, d, roles: [] });
+    if (!it.roles.includes(rol)) it.roles.push(rol);
+  });
+}));
+const LISTA_PERSONAS = Object.values(PERSONAS).sort((a, b) => b.items.length - a.items.length || a.nombre.localeCompare(b.nombre, 'es'));
+let personaActual = null;
+
 function saludo() {
   const h = new Date().getHours();
   return h < 6 ? 'Buenas noches,' : h < 13 ? 'Buenos días,' : h < 21 ? 'Buenas tardes,' : 'Buenas noches,';
@@ -255,6 +290,13 @@ function showList() {
         <img src="${portada(d)}" alt="">
         <div><b>${d.titulo}</b><small>${d.anio}</small></div>
       </a>`).join('')}</div>
+    ${LISTA_PERSONAS.length ? `
+    <h3 class="subt" style="margin-top:26px">Voces e instrumentos</h3>
+    <p class="notaFiltro">Elige una persona y verás todas las canciones en las que canta o toca.</p>
+    <div class="personas">${LISTA_PERSONAS.map(p => `
+      <a class="persona" href="#persona/${encodeURIComponent(p.nombre)}">
+        <b>${p.nombre}</b><small>${p.roles.join(' · ')} · ${p.items.length} ${p.items.length === 1 ? 'canción' : 'canciones'}</small>
+      </a>`).join('')}</div>` : ''}
     <section class="bio" id="bio">
       <button type="button" class="bioBtn" onclick="document.getElementById('bio').classList.toggle('open')">Biografía</button>
       <div>${BIOGRAFIA.map(p => `<p>${p}</p>`).join('')}</div>
@@ -292,11 +334,29 @@ function showAlbum(n) {
     <div class="cab"><h2>${d.titulo}</h2><p>${d.anio} · ${d.canciones.length} canciones</p>
     <button class="btn" onclick="tocarDisco(${d.n},0)">▷ Escuchar el disco</button></div>
     <ol>${d.canciones.map((c,i) => `
-      <li data-i="${i}" ${c[0] ? `onclick="tocarDisco(${d.n},${i})"` : 'class="sinvideo"'}><span class="n">${i+1}</span>
+      <li data-i="${i}" data-id="${c[0] || ''}" ${c[0] ? `onclick="tocarDisco(${d.n},${i})"` : 'class="sinvideo"'}><span class="n">${i+1}</span>
       <span class="t"><b>${c[1]}</b>${c[2] ? `<small>${c[2]}</small>` : ''}</span>
       <span class="d">${c[0] ? c[3] : 'Solo en CD'}</span></li>`).join('')}</ol>`;
   marcar();
 }
+
+// Página de una persona: todas las canciones en las que canta o toca, de cualquier disco
+function showPersona(nombre) {
+  const p = PERSONAS[nombre];
+  if (!p) return showList();
+  personaActual = p;
+  const n = p.items.length;
+  app.innerHTML = `
+    <a class="volver" href="#">‹</a>
+    <div class="cab"><h2>${p.nombre}</h2><p>${p.roles.join(' · ')} · ${n} ${n === 1 ? 'canción' : 'canciones'}</p>
+    <button class="btn" onclick="tocarPersona(0)">▷ Escuchar todas</button></div>
+    <ol>${p.items.map((it, i) => `
+      <li data-i="${i}" data-id="${it.c[0] || ''}" ${it.c[0] ? `onclick="tocarPersona(${i})"` : 'class="sinvideo"'}><span class="n">${i + 1}</span>
+      <span class="t"><b>${it.c[1]}</b><small>${it.d.titulo}, ${it.d.anio} · ${it.roles.join(' y ')}</small></span>
+      <span class="d">${it.c[0] ? it.c[3] : 'Solo en CD'}</span></li>`).join('')}</ol>`;
+  marcar();
+}
+function tocarPersona(i) { cola = personaActual.items.map(it => it.c); play(i); abrirSonar(); }
 
 // Web de la app (cuando esté en Google Play, cambiar por el enlace de Play)
 const WEB_APP = 'https://gcalabro12.github.io/Lety-Videz-App/';
@@ -312,8 +372,7 @@ function tocarHoy() { tocarDisco(hoy.d.n, hoy.d.canciones.indexOf(hoy.c)); }
 
 function marcar() {
   const id = cola[actual]?.[0];
-  const d = DISCOS.find(x => x.n == location.hash.split('/')[1]);
-  document.querySelectorAll('li').forEach(li => li.classList.toggle('sonando', !!d && d.canciones[+li.dataset.i][0] === id));
+  document.querySelectorAll('li[data-id]').forEach(li => li.classList.toggle('sonando', !!id && li.dataset.id === id));
 }
 
 // Reproductor de YouTube oculto: suena la canción completa
@@ -341,7 +400,7 @@ function play(i) {
   document.getElementById('sDur').textContent = c[3];
   document.getElementById('sTiempo').textContent = '0:00';
   pintarOnda(0);
-  document.getElementById('sPortada').src = portada(DISCOS.find(d => d.canciones === cola));
+  document.getElementById('sPortada').src = portada(DISCO_DE[c[0]]);
   ytListo ? yt.loadVideoById(c[0]) : pendiente = c[0];
   marcar();
 }
@@ -501,8 +560,8 @@ function atras() {
 }
 
 function route() {
-  const m = location.hash.match(/^#disco\/(\d+)/);
-  m ? showAlbum(m[1]) : showList();
+  const m = location.hash.match(/^#disco\/(\d+)/), p = location.hash.match(/^#persona\/(.+)/);
+  p ? showPersona(decodeURIComponent(p[1])) : m ? showAlbum(m[1]) : showList();
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
