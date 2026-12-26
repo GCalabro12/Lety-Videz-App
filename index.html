@@ -162,13 +162,14 @@
 
   /* Sellos «by Práctica Integral» y «with Grow Panel» (Grow Panel/SELLO.md, con colores de Lety Vídez) */
   .pie { text-align:center; margin:44px 0 0; }
-  .sellos { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-  .pi-seal, .gp-seal { display:inline-flex; line-height:14px; white-space:nowrap; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.3px; color:var(--gris);
+  .sellos { display:flex; flex-wrap:nowrap; justify-content:center; gap:8px; }
+  .pi-seal, .gp-seal { display:inline-flex; line-height:16px; white-space:nowrap; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:.3px; color:var(--gris);
              border:1px solid #d6cbb6; border-radius:999px; padding:6px 12px; text-decoration:none; transition:color .2s, border-color .2s; }
-  .pi-seal::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--laton); }
+  .pi-seal::before { content:""; width:18px; height:16px; flex:none; border-radius:4px; background:transparent url(logo-pi-sello.png) no-repeat center/contain; }
   .gp-seal svg { width:14px; height:14px; flex:none; }
   .pi-seal:hover { color:var(--burdeos); border-color:var(--laton); }
   .gp-seal:hover { color:var(--burdeos); border-color:#8b5cf6; }
+  @media (max-width:390px) { .sellos { gap:6px; } .pi-seal, .gp-seal { font-size:11px; gap:6px; padding:6px 9px; letter-spacing:0; } }
 </style>
 </head>
 <body>
@@ -206,7 +207,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.21';
+const VERSION = 'v1.22';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -349,7 +350,7 @@ function showList() {
       <div>${BIOGRAFIA.map(p => `<p>${p}</p>`).join('')}</div>
     </section>
     <section class="bio" id="web">
-      <button type="button" class="bioBtn" onclick="document.getElementById('web').classList.toggle('open')">🌐 Lety Vídez Web y compartir</button>
+      <button type="button" class="bioBtn" onclick="document.getElementById('web').classList.toggle('open')">🌐 Web y compartir</button>
       <div>
         <p>Lety Vídez también funciona en el navegador, en cualquier móvil u ordenador:</p>
         <a class="webEnlace" href="${WEB_APP}" target="_blank" rel="noopener">${WEB_APP.replace('https://', '')}</a>
@@ -368,7 +369,7 @@ function showList() {
     </section>
     <div class="pie"><div class="sellos">
       <a class="pi-seal" href="https://practicaintegral.club" target="_blank" rel="noopener">by Práctica Integral</a>
-      <a class="gp-seal" href="https://practicaintegral.club/grow-panel/" target="_blank" rel="noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="107.5" r="69.1" fill="#f59e0b"/><circle cx="397.2" cy="210.1" r="69.1" fill="#0f766e"/><circle cx="343.3" cy="376.1" r="69.1" fill="#8b5cf6"/><circle cx="168.7" cy="376.1" r="69.1" fill="#3b82f6"/><circle cx="114.8" cy="210.1" r="69.1" fill="#ef4444"/><circle cx="256" cy="256" r="79.4" fill="#6b7280"/></svg>with Grow Panel</a>
+      <a class="gp-seal" href="https://practicaintegral.club/grow-panel/" target="_blank" rel="noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 256L110.2 55.4A248 248 0 0 1 401.8 55.4Z" fill="#f59e0b"/><path d="M256 256L401.8 55.4A248 248 0 0 1 491.9 332.6Z" fill="#0f766e"/><path d="M256 256L491.9 332.6A248 248 0 0 1 256.0 504.0Z" fill="#8b5cf6"/><path d="M256 256L256.0 504.0A248 248 0 0 1 20.1 332.6Z" fill="#3b82f6"/><path d="M256 256L20.1 332.6A248 248 0 0 1 110.2 55.4Z" fill="#ef4444"/><path d="M256 256L109.1 53.7" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L402.9 53.7" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L493.8 333.3" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L256.0 506.0" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L18.2 333.3" stroke="#fff" stroke-width="7" fill="none"/><circle cx="256" cy="256" r="130" fill="#fff"/><circle cx="256" cy="256" r="98" fill="#6b7280"/></svg>with Grow Panel</a>
     </div></div>
     <p style="text-align:center;color:var(--gris);font-size:.8rem">${VERSION}</p>`;
 }
