@@ -154,6 +154,7 @@
   #ytCaja { height:0; border:0 !important; aspect-ratio:auto; margin-top:12px; border-radius:14px; overflow:hidden; border:2px solid var(--laton); }
   #ytCaja.on { border:2px solid var(--laton) !important; width:100%; height:auto; aspect-ratio:16/9; }
   #ytCaja iframe { width:100%; height:100%; }
+  #ytCaja.muda iframe { pointer-events:none; }
   .instalar { position:fixed; top:12px; left:12px; right:12px; max-width:536px; margin:0 auto; background:var(--burdeos); color:#fff; border-radius:16px;
               padding:14px 16px; display:none; align-items:center; gap:12px; z-index:10; box-shadow:0 10px 30px #0004; }
   .instalar.on { display:flex; }
@@ -225,7 +226,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.31';
+const VERSION = 'v1.32';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -242,46 +243,46 @@ const DISCOS = [
     ['d5-08','Me arrepiento','Voz: Gisele Cornejo','4:29','audio/disco5/08.mp3'],
     ['d5-09','Te sigo amando','','4:51','audio/disco5/09.mp3'] ]},
   { n:4, titulo:'Noche de luna', anio:2025, canciones:[
-    ['R-4vHeovLN4','Preludio para una noche de luna','Violín: Laura Orallo','5:30'],
-    ['15B_W1TA_iA',"I'm in love",'Voz: Fernando Calabró · Percusión: Gisele Cornejo','4:01'],
-    ['sZtb2Bwx5j0','Amar la vida','Voz: Gisele Cornejo','3:29'],
-    ['5DShGHxw_aw','La danza de los duendes','','5:10'],
-    ['bYHPzvCRT0w','Yo escribo tu nombre','Voz: Norberto Calabró','3:31'],
-    ['zYDqGwqZ66o','Você é toda minha vida','Voz: Gisele Cornejo','4:38'],
-    ['BfVDv3CdNKM','Fantasía en Re menor','','3:27'],
-    ['l6kiqiG9S_g',"Je ne t'oublierai pas",'Voz: Fernando Calabró','4:10'],
-    ['D0So3Pla0Wg','Evocaciones','','4:51'] ]},
+    ['R-4vHeovLN4','Preludio para una noche de luna','Violín: Laura Orallo','5:30','audio/disco4/01.mp3'],
+    ['15B_W1TA_iA',"I'm in love",'Voz: Fernando Calabró · Percusión: Gisele Cornejo','4:02','audio/disco4/02.mp3'],
+    ['sZtb2Bwx5j0','Amar la vida','Voz: Gisele Cornejo','3:27','audio/disco4/03.mp3'],
+    ['5DShGHxw_aw','La danza de los duendes','','5:10','audio/disco4/04.mp3'],
+    ['bYHPzvCRT0w','Yo escribo tu nombre','Voz: Norberto Calabró','3:32','audio/disco4/05.mp3'],
+    ['zYDqGwqZ66o','Você é toda minha vida','Voz: Gisele Cornejo','4:34','audio/disco4/06.mp3'],
+    ['BfVDv3CdNKM','Fantasía en Re menor','','3:25','audio/disco4/07.mp3'],
+    ['l6kiqiG9S_g',"Je ne t'oublierai pas",'Voz: Fernando Calabró','4:08','audio/disco4/08.mp3'],
+    ['D0So3Pla0Wg','Evocaciones','','4:51','audio/disco4/09.mp3'] ]},
   { n:3, titulo:'Azul intenso', anio:2023, canciones:[
-    ['a-OG6lgD5ro','Destellos','','2:31'],
-    ['2fNJ5creM6Y','Reencuentro','Voz: Gisele Cornejo','2:34'],
-    ['zoGbtKDWDzw','Je pense à toi','Voz: Fernando Calabró','2:39'],
-    ['RqBqfnCiOag','Desde el alma','','3:18'],
-    ['_KVBYm_yCas','Mis recuerdos','Voz: Norberto Calabró','3:23'],
-    ['WVrOXkVO3lQ','Amor prohibido','Voz: Gisele Cornejo','1:56'],
-    ['w2iT3wC6Xww','Chicago Style','','2:44'],
-    ['B0gwTdXX6GE','Azul intenso','Voz: Gisele Cornejo','4:00'],
-    ['wupTlTVDTg4','Amanecer tempestuoso','','3:19'] ]},
+    ['a-OG6lgD5ro','Destellos','','2:31','audio/disco3/01.mp3'],
+    ['2fNJ5creM6Y','Reencuentro','Voz: Gisele Cornejo','2:33','audio/disco3/02.mp3'],
+    ['zoGbtKDWDzw','Je pense à toi','Voz: Fernando Calabró','2:37','audio/disco3/03.mp3'],
+    ['RqBqfnCiOag','Desde el alma','','3:16','audio/disco3/04.mp3'],
+    ['_KVBYm_yCas','Mis recuerdos','Voz: Norberto Calabró','3:21','audio/disco3/05.mp3'],
+    ['WVrOXkVO3lQ','Amor prohibido','Voz: Gisele Cornejo','1:57','audio/disco3/06.mp3'],
+    ['w2iT3wC6Xww','Chicago Style','','2:43','audio/disco3/07.mp3'],
+    ['B0gwTdXX6GE','Azul intenso','Voz: Gisele Cornejo','4:00','audio/disco3/08.mp3'],
+    ['wupTlTVDTg4','Amanecer tempestuoso','','3:17','audio/disco3/09.mp3'] ]},
   { n:2, titulo:'Incertidumbre', anio:2022, canciones:[
-    ['md_BVv0YJDA','Preludio','','2:41'],
-    ['emso8o9ajbE','Te busco y no te encuentro','Voz: Valeria Calabró','2:24'],
-    ['ylJkFTzMxX8','Otoño en Baden-Baden','','3:28'],
-    ['jx8Zvg5aN6c','Ascoltami e amami','Voz: Valeria Calabró','2:07'],
-    ['wIxlSmjcQwI','Quizás mañana','','3:03'],
-    ['kbOuUE4R6h0','Olvídate de mí','Voz: Valeria Calabró','2:42'],
-    ['8e4thfoezwU','El resplandor de tu mirada','','5:33'],
-    ['g6Qavueaj-U','Espérame','Voces: Inés Jiménez y Norberto Calabró','2:49'],
-    ['EM5I42Lqr7c','Incertidumbre','','3:14'] ]},
+    ['md_BVv0YJDA','Preludio','','2:41','audio/disco2/01.mp3'],
+    ['emso8o9ajbE','Te busco y no te encuentro','Voz: Valeria Calabró','2:25','audio/disco2/02.mp3'],
+    ['ylJkFTzMxX8','Otoño en Baden-Baden','','3:28','audio/disco2/03.mp3'],
+    ['jx8Zvg5aN6c','Ascoltami e amami','Voz: Valeria Calabró','2:08','audio/disco2/04.mp3'],
+    ['wIxlSmjcQwI','Quizás mañana','','3:06','audio/disco2/05.mp3'],
+    ['kbOuUE4R6h0','Olvídate de mí','Voz: Valeria Calabró','2:43','audio/disco2/06.mp3'],
+    ['8e4thfoezwU','El resplandor de tu mirada','','2:43','audio/disco2/07.mp3'],
+    ['g6Qavueaj-U','Espérame','Voces: Inés Jiménez y Norberto Calabró','2:49','audio/disco2/08.mp3'],
+    ['EM5I42Lqr7c','Incertidumbre','','3:10','audio/disco2/09.mp3'] ]},
   { n:1, titulo:'Ensueños', anio:2021, canciones:[
     ['uRI_wRZs7-A','Dreams','','3:42','audio/disco1/01.mp3'],
-    ['897nGiV_o0Y','Reencuentro','','2:42'],
+    ['897nGiV_o0Y','Reencuentro','','2:37','audio/disco1/02.mp3'],
     ['8PKNwtNnbEQ','Crepúsculo','','3:44','audio/disco1/03.mp3'],
-    ['9TtpLRRY7rI','The Time','','1:23'],
+    ['9TtpLRRY7rI','The Time','','1:23','audio/disco1/04.mp3'],
     ['rYprKSNAS44','Nostalgia','','5:01','audio/disco1/05.mp3'],
-    ['oGXaE-tP-6c','Despedida','Voz: Valeria Calabró','2:48'],
+    ['oGXaE-tP-6c','Despedida','Voz: Valeria Calabró','2:48','audio/disco1/06.mp3'],
     ['4jyaH9UFPQM','Dilema','','4:40','audio/disco1/07.mp3'],
     ['N6-FZOzs5WA','Barcarola','Voz: Norberto Calabró','4:58','audio/disco1/08.mp3'],
     ['Jtj7Km6sWmk','Aires de mi tierra','','3:25','audio/disco1/09.mp3'],
-    ['fXkWZ30NBLY','Recuerdos','','2:53'] ]},
+    ['fXkWZ30NBLY','Recuerdos','','2:53','audio/disco1/10.mp3'] ]},
 ];
 
 // Biografía (texto facilitado por la familia). Un elemento por párrafo.
@@ -495,16 +496,24 @@ function marcar() {
   document.querySelectorAll('li[data-id]').forEach(li => li.classList.toggle('sonando', !!id && li.dataset.id === id));
 }
 
-// Reproductor de YouTube oculto: suena la canción completa
-function onYouTubeIframeAPIReady() {
-  yt = new YT.Player('yt', { height:'100%', width:'100%', playerVars:{ playsinline:1 },
-    events: {
-      onReady: () => { ytListo = true; if (pendiente) { yt.loadVideoById(pendiente); pendiente = null; } },
-      onStateChange: e => { if (usaAudio) return; if (e.data === YT.PlayerState.ENDED) next(); botones(e.data === YT.PlayerState.PLAYING); },
-      onError: () => { if (!usaAudio) next(); }
-    }});
+// YouTube solo se carga cuando hace falta (al pedir «Ver vídeo»): el sonido de todas las canciones viene de mp3 propios.
+let ytPromesa = null;
+function cargarYT() {
+  if (ytPromesa) return ytPromesa;
+  ytPromesa = new Promise(resolve => {
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('yt', { height:'100%', width:'100%', playerVars:{ playsinline:1, controls:0, rel:0, modestbranding:1, disablekb:1 },
+        events: {
+          onReady: () => { ytListo = true; resolve(); },
+          onStateChange: e => { if (usaAudio) return; if (e.data === YT.PlayerState.ENDED) next(); botones(e.data === YT.PlayerState.PLAYING); },
+          onError: () => { if (!usaAudio) next(); }
+        }});
+    };
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  });
+  return ytPromesa;
 }
-// Dos formas de sonar: YouTube (discos 1 a 4) o un mp3 propio (disco 5). El resto de la app solo usa «motor».
+// Cada canción suena desde su mp3 propio (5.º dato). El vídeo de YouTube es opcional («Ver vídeo»), va mudo y sincronizado. El resto de la app solo usa «motor».
 const audio = new Audio();
 audio.preload = 'auto';
 let usaAudio = false;
@@ -536,15 +545,14 @@ function play(i) {
   pintarOnda(0);
   document.getElementById('sPortada').src = portada(DISCO_DE[c[0]]);
   if (c[4]) {                                   // mp3 propio
-    usaAudio = true; pendiente = null;
-    if (ytListo) yt.pauseVideo();
+    usaAudio = true;
     audio.src = c[4]; audio.play().catch(() => {});
-  } else {                                      // YouTube
+    detenerVideo();
+  } else {                                      // solo YouTube (por si algún día una canción no tiene mp3)
     usaAudio = false; audio.pause();
-    ytListo ? yt.loadVideoById(c[0]) : pendiente = c[0];
+    cargarYT().then(() => { if (cola[actual] === c) yt.loadVideoById(c[0]); });
   }
-  document.getElementById('sVer').hidden = usaAudio;
-  if (usaAudio) { document.getElementById('ytCaja').classList.remove('on'); document.getElementById('sVer').textContent = '▶ Ver vídeo'; }
+  ajustarVideo();
   pintarLetra();
   marcar();
 }
@@ -557,11 +565,38 @@ function toggle() {
 }
 function volumen(v) {
   audio.volume = +v / 100;                       // en iPhone el volumen del mp3 lo manda el botón del móvil
-  if (ytListo) { yt.setVolume(+v); yt.unMute(); }
+  if (!usaAudio && ytListo) { yt.setVolume(+v); yt.unMute(); }
 }
-function verVideo() {
-  const on = document.getElementById('ytCaja').classList.toggle('on');
-  document.getElementById('sVer').textContent = on ? '✕ Ocultar vídeo' : '▶ Ver vídeo';
+
+// «Ver vídeo»: el vídeo de YouTube de la canción, mudo y pegado al mp3 (si la canción tiene vídeo)
+let videoQuiere = false;                          // el usuario ha pulsado «Ver vídeo»
+const SIN_VIDEO = new Set(['uRI_wRZs7-A', '8PKNwtNnbEQ', 'rYprKSNAS44', '4jyaH9UFPQM', 'N6-FZOzs5WA', 'Jtj7Km6sWmk']);  // vídeos de Ensueños que ya no existen en YouTube
+const tieneVideo = c => /^[\w-]{11}$/.test(c[0]) && !SIN_VIDEO.has(c[0]);
+function ajustarVideo() {
+  const c = cola[actual]; if (!c) return;
+  const hay = tieneVideo(c), btn = document.getElementById('sVer'), caja = document.getElementById('ytCaja');
+  const ver = videoQuiere && hay;
+  btn.hidden = !hay;
+  caja.classList.toggle('muda', usaAudio);
+  caja.classList.toggle('on', ver);
+  btn.textContent = ver ? '✕ Ocultar vídeo' : '▶ Ver vídeo';
+  if (!usaAudio) return;
+  if (ver) cargarYT().then(() => {
+    if (cola[actual] !== c || !videoQuiere || !usaAudio) return;
+    yt.loadVideoById({ videoId: c[0], startSeconds: Math.max(0, audio.currentTime) }); yt.mute();
+    if (audio.paused) yt.pauseVideo();
+  });
+  else detenerVideo();
+}
+function detenerVideo() { if (ytListo) { try { yt.stopVideo(); } catch (e) {} } }
+function verVideo() { videoQuiere = !videoQuiere; ajustarVideo(); }
+function sincronizarVideo() {                     // cada medio segundo el vídeo mudo sigue al mp3
+  if (!usaAudio || !videoQuiere || !ytListo) return;
+  const c = cola[actual]; if (!c || !tieneVideo(c)) return;
+  const e = yt.getPlayerState(), t = audio.currentTime;
+  if (audio.paused) { if (e === 1) yt.pauseVideo(); }
+  else if (e !== 1 && e !== 3) yt.playVideo();
+  if (Math.abs(yt.getCurrentTime() - t) > 1.2) yt.seekTo(t, true);
 }
 
 // Botón "Instalar la app"
@@ -604,7 +639,7 @@ function cerrarSonar() { document.getElementById('sonar').classList.remove('on')
 
 // ---- Barra de la canción: onda (rayitas hacia arriba y abajo según el volumen), punto rojo y tiempos ----
 // ondas.json trae, para cada vídeo, 200 valores (0-100) con el volumen a lo largo de la canción.
-let ondas = {}, fraccion = 0, arrastrando = false;
+let ondas = {}, fraccion = 0, arrastrando = false, tic = 0;
 fetch('ondas.json?v=' + VERSION).then(r => r.json()).then(j => { ondas = j; pintarOnda(); }).catch(() => {});
 const TIEMPO_ROJO = '#E24B5F', TIEMPO_GRIS = 'rgba(246,239,226,.35)';
 
@@ -688,6 +723,7 @@ setInterval(() => {
   if (d) document.getElementById('sDur').textContent = mmss(d);
   if (document.getElementById('sonar').classList.contains('on')) pintarOnda(d ? Math.min(1, t / d) : 0);
   siguenLetra(t);
+  if ((tic = (tic + 1) % 2) === 0) sincronizarVideo();
 }, 250);
 
 // ---- Letra que se va siguiendo mientras suena (letras.json: id -> [[segundo, verso, 1 si empieza estrofa], ...]) ----
@@ -749,7 +785,6 @@ function route() {
 addEventListener('hashchange', route);
 route();
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
 <!-- Cloudflare Web Analytics (visitas y país, sin cookies) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33996877b77d48f58c616fc276646ea8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
