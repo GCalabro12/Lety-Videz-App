@@ -74,6 +74,7 @@
   .filtrarBtn[aria-expanded="true"] { border-color:var(--burdeos); color:var(--burdeos); }
   .filtroPanel { margin:-4px 0 18px; padding:14px; background:var(--blanco); border:2px solid var(--ebano); border-radius:16px; }
   .filtroPanel .notaFiltro { margin:0 0 12px; }
+  .grupoFiltro { font-family:var(--serif); font-size:1.25rem; font-weight:600; margin:14px 0 10px; }
   /* Código QR para abrir la app desde el móvil */
   .qrCaja { text-align:center; margin:4px 0 16px; }
   .qr { display:inline-block; width:190px; max-width:70%; padding:10px; background:#fff; border:2px solid var(--ebano); border-radius:14px; }
@@ -207,7 +208,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.22';
+const VERSION = 'v1.23';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -299,6 +300,16 @@ DISCOS.forEach(d => d.canciones.forEach(c => {
   });
 }));
 const LISTA_PERSONAS = Object.values(PERSONAS).sort((a, b) => b.items.length - a.items.length || a.nombre.localeCompare(b.nombre, 'es'));
+// Dos grupos para el filtro: primero las voces y después los instrumentos.
+// Quien canta y toca (p. ej. Gisele: voz y percusión) sale en los dos, con sus canciones de cada grupo.
+const esVoz = r => r === 'voz';
+function grupoDe(clave) {
+  return LISTA_PERSONAS.map(p => {
+    const items = p.items.map(it => ({ ...it, roles: it.roles.filter(r => clave === 'voz' ? esVoz(r) : !esVoz(r)) })).filter(it => it.roles.length);
+    return { nombre: p.nombre, items, roles: [...new Set(items.flatMap(it => it.roles))] };
+  }).filter(p => p.items.length).sort((a, b) => b.items.length - a.items.length || a.nombre.localeCompare(b.nombre, 'es'));
+}
+const GRUPOS = { voz: grupoDe('voz'), instrumento: grupoDe('instrumento') };
 let personaActual = null, filtroAbierto = false;
 function alternarFiltro() {
   filtroAbierto = !filtroAbierto;
@@ -334,11 +345,13 @@ function showList() {
     </section>
     <div class="discosCab"><h3 class="subt">Discos</h3>${LISTA_PERSONAS.length ? `<button type="button" class="filtrarBtn" id="filtrarBtn" aria-expanded="${filtroAbierto}" aria-controls="filtroPanel" onclick="alternarFiltro()">Filtrar por ${filtroAbierto ? '▴' : '▾'}</button>` : ''}</div>
     <div class="filtroPanel" id="filtroPanel"${filtroAbierto ? '' : ' hidden'}>
-      <p class="notaFiltro">Voces e instrumentos: elige una persona y verás todas las canciones en las que canta o toca.</p>
-      <div class="personas">${LISTA_PERSONAS.map(p => `
-        <a class="persona" href="#persona/${encodeURIComponent(p.nombre)}">
+      <p class="notaFiltro">Elige una persona y verás todas las canciones en las que canta o toca.</p>
+      ${[['voz', '🎤 Voces', GRUPOS.voz], ['instrumento', '🎻 Instrumentos', GRUPOS.instrumento]].filter(g => g[2].length).map(([clave, titulo, lista]) => `
+      <h4 class="grupoFiltro">${titulo}</h4>
+      <div class="personas">${lista.map(p => `
+        <a class="persona" href="#persona/${encodeURIComponent(p.nombre)}/${clave}">
           <b>${p.nombre}</b><small>${p.roles.join(' · ')} · ${p.items.length} ${p.items.length === 1 ? 'canción' : 'canciones'}</small>
-        </a>`).join('')}</div>
+        </a>`).join('')}</div>`).join('')}
     </div>
     <div class="discos">${DISCOS.map(d => `
       <a class="disco" href="#disco/${d.n}">
@@ -390,8 +403,8 @@ function showAlbum(n) {
 }
 
 // Página de una persona: todas las canciones en las que canta o toca, de cualquier disco
-function showPersona(nombre) {
-  const p = PERSONAS[nombre];
+function showPersona(nombre, grupo) {
+  const p = grupo ? (GRUPOS[grupo] || []).find(x => x.nombre === nombre) : PERSONAS[nombre];
   if (!p) return showList();
   personaActual = p;
   const n = p.items.length;
@@ -613,7 +626,8 @@ function atras() {
 
 function route() {
   const m = location.hash.match(/^#disco\/(\d+)/), p = location.hash.match(/^#persona\/(.+)/);
-  p ? showPersona(decodeURIComponent(p[1])) : m ? showAlbum(m[1]) : showList();
+  if (p) { const [nom, grupo] = p[1].split('/'); showPersona(decodeURIComponent(nom), grupo); }
+  else m ? showAlbum(m[1]) : showList();
   scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
