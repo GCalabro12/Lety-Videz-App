@@ -225,7 +225,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.29';
+const VERSION = 'v1.30';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -356,6 +356,9 @@ function abrirBio() {
 function cerrarBio() { document.getElementById('bioHoja').classList.remove('on'); }
 addEventListener('keydown', e => { if (e.key === 'Escape') cerrarBio(); });
 
+// Número de la canción según el orden del disco (1, 2, 3…), para ponerlo delante del título
+function numDe(c) { const d = DISCO_DE[c[0]]; return d ? d.canciones.indexOf(c) + 1 : 0; }
+
 function saludo() {
   const h = new Date().getHours();
   return h < 6 ? 'Buenas noches,' : h < 13 ? 'Buenos días,' : h < 21 ? 'Buenas tardes,' : 'Buenas noches,';
@@ -367,7 +370,7 @@ function showList() {
     <div class="nombre"><h1><em>Lety Vídez</em></h1><button type="button" class="fotoBio" onclick="abrirBio()" aria-label="Ver la biografía de Lety Vídez"><img src="lety-videz.png" alt="Lety Vídez"></button></div>
     <section class="hoy">
       <div class="etq">La pieza de hoy</div>
-      <h2>${hoy.c[1]}</h2>
+      <h2>${numDe(hoy.c)}. ${hoy.c[1]}</h2>
       <p>${hoy.d.titulo}, ${hoy.d.anio}</p>
       <button class="btn" onclick="tocarHoy()">▷ Escuchar ahora</button>
     </section>
@@ -444,7 +447,7 @@ function showPersona(nombre, grupo) {
     <div class="cab"><h2>${p.nombre}</h2><p>${p.roles.join(' · ')} · ${n} ${n === 1 ? 'canción' : 'canciones'}</p>
     <button class="btn" onclick="tocarPersona(0)">▷ Escuchar todas</button></div>
     <ol>${p.items.map((it, i) => `
-      <li data-i="${i}" data-id="${it.c[0] || ''}" ${it.c[0] ? `onclick="tocarPersona(${i})"` : 'class="sinvideo"'}><span class="n">${i + 1}</span>
+      <li data-i="${i}" data-id="${it.c[0] || ''}" ${it.c[0] ? `onclick="tocarPersona(${i})"` : 'class="sinvideo"'}><span class="n">${numDe(it.c)}</span>
       <span class="t"><b>${it.c[1]}</b><small>${it.d.titulo}, ${it.d.anio} · ${it.roles.join(' y ')}</small></span>
       <span class="d">${it.c[0] ? it.c[3] : 'Solo en CD'}</span></li>`).join('')}</ol>`;
   marcar();
@@ -522,9 +525,9 @@ function play(i) {
   if (!c) return;
   if (!c[0]) return play(i > actual ? i + 1 : i - 1); // se salta las que no están en YouTube
   actual = i;
-  document.getElementById('miniT').textContent = '♪ ' + c[1];
+  document.getElementById('miniT').textContent = '♪ ' + numDe(c) + '. ' + c[1];
   document.getElementById('mini').classList.add('on');
-  document.getElementById('sT').textContent = c[1];
+  document.getElementById('sT').textContent = numDe(c) + '. ' + c[1];
   document.getElementById('sC').textContent = c[2] || 'Lety Vídez';
   document.getElementById('sDur').textContent = c[3];
   document.getElementById('sTiempo').textContent = '0:00';
