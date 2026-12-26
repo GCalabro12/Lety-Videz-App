@@ -126,6 +126,17 @@
   .sonar h2 { font-family:var(--serif); font-weight:500; font-size:2.4rem; margin:0; line-height:1.05; }
   .sonar .cred { color:#d8cfbf; margin:8px 0 26px; }
   .sPortada { width:min(300px,75vw); aspect-ratio:1; object-fit:contain; border-radius:18px; border:3px solid var(--laton); display:block; margin:0 auto 14px; background:#000; }
+  /* Letra que sigue a la canción (disco 5) */
+  .btn[hidden], .letra[hidden] { display:none !important; }
+  .letra { position:relative; height:176px; overflow-y:auto; margin:0 0 16px; padding:0 12px; border-radius:16px; background:#26221f; text-align:center; scrollbar-width:none;
+           -webkit-mask-image:linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image:linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+  .letra::-webkit-scrollbar { display:none; }
+  .letraIn { padding:64px 0; }
+  .lv { margin:0 0 6px; font-family:var(--serif); font-size:1.2rem; line-height:1.3; color:#8d857a; cursor:pointer; transition:color .25s; }
+  .lv.nuevo { margin-top:18px; }
+  .lv.pas { color:#a39b8e; }
+  .lv.act { color:var(--marfil); font-weight:600; text-shadow:0 0 14px #c9a35f66; }
+  .conLetra .sPortada { width:min(150px,38vw); margin-bottom:12px; }
   /* Barra para adelantar la canción: onda del volumen + punto rojo que avanza + tiempo a cada lado */
   .seek { display:flex; align-items:center; gap:10px; margin:0 0 16px; color:#d8cfbf; font-size:.95rem; font-variant-numeric:tabular-nums; }
   .seek .seekT { min-width:40px; }
@@ -185,6 +196,7 @@
     <h2 id="sT"></h2>
     <p class="cred" id="sC"></p>
     <img class="sPortada" id="sPortada" alt="Portada">
+    <div class="letra" id="letra" hidden></div>
     <div class="ctrl"><button onclick="prev()">⏮</button><button class="pp" id="sPP" onclick="toggle()">❚❚</button><button onclick="next()">⏭</button></div>
     <div class="seek">
       <span class="seekT" id="sTiempo">0:00</span>
@@ -192,6 +204,7 @@
       <span class="seekT" id="sDur">0:00</span>
     </div>
     <div class="vol">🔈<input type="range" id="vol" min="0" max="100" value="100" oninput="volumen(this.value)">🔊</div>
+    <button class="btn borde" id="sLetraBtn" onclick="alternarLetra()" hidden>📝 Ocultar letra</button>
     <button class="btn borde" id="sVer" onclick="verVideo()">▶ Ver vídeo</button>
     <div id="ytCaja"><div id="yt"></div></div>
   </div>
@@ -208,11 +221,22 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.23';
+const VERSION = 'v1.24';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
 const DISCOS = [
+  // Disco 5: suena desde mp3 propios (5.º dato de cada canción = ruta del mp3) y no desde YouTube
+  { n:5, titulo:'Entre tus brazos', anio:2026, canciones:[
+    ['d5-01','El vuelo de la libélula','','4:30','audio/disco5/01.mp3'],
+    ['d5-02','Ti amo così tanto','','3:32','audio/disco5/02.mp3'],
+    ['d5-03','Mis alas al viento','','3:00','audio/disco5/03.mp3'],
+    ['d5-04','Te busco y no te encuentro','','3:16','audio/disco5/04.mp3'],
+    ['d5-05','Recordando a Malena','','6:06','audio/disco5/05.mp3'],
+    ['d5-06','El manantial','','3:42','audio/disco5/06.mp3'],
+    ['d5-07','Confesión','','3:58','audio/disco5/07.mp3'],
+    ['d5-08','Me arrepiento','','4:29','audio/disco5/08.mp3'],
+    ['d5-09','Te sigo amando','','4:51','audio/disco5/09.mp3'] ]},
   { n:4, titulo:'Noche de luna', anio:2025, canciones:[
     ['R-4vHeovLN4','Preludio para una noche de luna','Violín: Laura Orallo','5:30'],
     ['15B_W1TA_iA',"I'm in love",'Voz: Fernando Calabró · Percusión: Gisele Cornejo','4:01'],
@@ -444,10 +468,24 @@ function onYouTubeIframeAPIReady() {
   yt = new YT.Player('yt', { height:'100%', width:'100%', playerVars:{ playsinline:1 },
     events: {
       onReady: () => { ytListo = true; if (pendiente) { yt.loadVideoById(pendiente); pendiente = null; } },
-      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) next(); botones(e.data === YT.PlayerState.PLAYING); },
-      onError: () => next()
+      onStateChange: e => { if (usaAudio) return; if (e.data === YT.PlayerState.ENDED) next(); botones(e.data === YT.PlayerState.PLAYING); },
+      onError: () => { if (!usaAudio) next(); }
     }});
 }
+// Dos formas de sonar: YouTube (discos 1 a 4) o un mp3 propio (disco 5). El resto de la app solo usa «motor».
+const audio = new Audio();
+audio.preload = 'auto';
+let usaAudio = false;
+audio.addEventListener('ended', () => { if (usaAudio) next(); });
+audio.addEventListener('play', () => { if (usaAudio) botones(true); });
+audio.addEventListener('pause', () => { if (usaAudio) botones(false); });
+audio.addEventListener('error', () => { if (usaAudio && audio.src) next(); });
+const motor = {
+  tiempo: () => usaAudio ? audio.currentTime : (ytListo && yt.getCurrentTime ? yt.getCurrentTime() || 0 : 0),
+  duracion: () => usaAudio ? (isFinite(audio.duration) ? audio.duration : 0) : (ytListo && yt.getDuration ? yt.getDuration() || 0 : 0),
+  ir: s => { if (usaAudio) audio.currentTime = s; else if (ytListo) yt.seekTo(s, true); },
+};
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function botones(sonando) {
   document.getElementById('miniB').textContent = sonando ? '❚❚' : '▶';
   document.getElementById('sPP').textContent = sonando ? '❚❚' : '▶';
@@ -465,13 +503,30 @@ function play(i) {
   document.getElementById('sTiempo').textContent = '0:00';
   pintarOnda(0);
   document.getElementById('sPortada').src = portada(DISCO_DE[c[0]]);
-  ytListo ? yt.loadVideoById(c[0]) : pendiente = c[0];
+  if (c[4]) {                                   // mp3 propio
+    usaAudio = true; pendiente = null;
+    if (ytListo) yt.pauseVideo();
+    audio.src = c[4]; audio.play().catch(() => {});
+  } else {                                      // YouTube
+    usaAudio = false; audio.pause();
+    ytListo ? yt.loadVideoById(c[0]) : pendiente = c[0];
+  }
+  document.getElementById('sVer').hidden = usaAudio;
+  if (usaAudio) { document.getElementById('ytCaja').classList.remove('on'); document.getElementById('sVer').textContent = '▶ Ver vídeo'; }
+  pintarLetra();
   marcar();
 }
 function next() { play(actual + 1); }
 function prev() { play(Math.max(0, actual - 1)); }
-function toggle() { if (!ytListo) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); }
-function volumen(v) { if (ytListo) { yt.setVolume(+v); yt.unMute(); } }
+function toggle() {
+  if (usaAudio) { audio.paused ? audio.play() : audio.pause(); return; }
+  if (!ytListo) return;
+  yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo();
+}
+function volumen(v) {
+  audio.volume = +v / 100;                       // en iPhone el volumen del mp3 lo manda el botón del móvil
+  if (ytListo) { yt.setVolume(+v); yt.unMute(); }
+}
 function verVideo() {
   const on = document.getElementById('ytCaja').classList.toggle('on');
   document.getElementById('sVer').textContent = on ? '✕ Ocultar vídeo' : '▶ Ver vídeo';
@@ -523,7 +578,7 @@ const TIEMPO_ROJO = '#E24B5F', TIEMPO_GRIS = 'rgba(246,239,226,.35)';
 
 function duracionActual() {
   const c = cola[actual];
-  let d = ytListo && yt.getDuration ? yt.getDuration() : 0;
+  let d = motor.duracion();
   if (!d && c) { const p = c[3].split(':').map(Number); d = p[0] * 60 + (p[1] || 0); }
   return d || 0;
 }
@@ -567,7 +622,7 @@ function fraccionDe(e) {
 }
 function irA(f) {
   const d = duracionActual();
-  if (ytListo && d) yt.seekTo(f * d, true);
+  if (d) motor.ir(f * d);
 }
 (() => {
   const el = document.getElementById('onda');
@@ -586,21 +641,50 @@ function irA(f) {
   el.addEventListener('pointercancel', () => { arrastrando = false; });
   el.addEventListener('keydown', e => {
     const d = duracionActual(); if (!d) return;
-    const t = ytListo ? yt.getCurrentTime() : 0;
+    const t = motor.tiempo();
     const salto = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }[e.key];
-    if (salto !== undefined) { e.preventDefault(); yt.seekTo(Math.min(d, Math.max(0, t + salto)), true); }
-    else if (e.key === 'Home') { e.preventDefault(); yt.seekTo(0, true); }
-    else if (e.key === 'End') { e.preventDefault(); yt.seekTo(Math.max(0, d - 1), true); }
+    if (salto !== undefined) { e.preventDefault(); motor.ir(Math.min(d, Math.max(0, t + salto))); }
+    else if (e.key === 'Home') { e.preventDefault(); motor.ir(0); }
+    else if (e.key === 'End') { e.preventDefault(); motor.ir(Math.max(0, d - 1)); }
   });
 })();
 addEventListener('resize', () => pintarOnda());
 setInterval(() => {
-  if (!ytListo || !yt.getCurrentTime || arrastrando || actual < 0) return;
-  const t = yt.getCurrentTime() || 0, d = duracionActual();
+  if ((!usaAudio && !ytListo) || arrastrando || actual < 0) return;
+  const t = motor.tiempo(), d = duracionActual();
   document.getElementById('sTiempo').textContent = mmss(t);
   if (d) document.getElementById('sDur').textContent = mmss(d);
   if (document.getElementById('sonar').classList.contains('on')) pintarOnda(d ? Math.min(1, t / d) : 0);
+  siguenLetra(t);
 }, 250);
+
+// ---- Letra que se va siguiendo mientras suena (letras.json: id -> [[segundo, verso, 1 si empieza estrofa], ...]) ----
+let LETRAS = {}, letraIdx = -2, letraOculta = false;
+fetch('letras.json?v=' + VERSION).then(r => r.json()).then(j => { LETRAS = j; pintarLetra(); }).catch(() => {});
+function pintarLetra() {
+  const c = cola[actual], l = c && LETRAS[c[0]];
+  const caja = document.getElementById('letra'), btn = document.getElementById('sLetraBtn');
+  document.getElementById('sonar').classList.toggle('conLetra', !!l && !letraOculta);
+  btn.hidden = !l; caja.hidden = !l || letraOculta;
+  btn.textContent = letraOculta ? '📝 Mostrar letra' : '📝 Ocultar letra';
+  letraIdx = -2;
+  caja.innerHTML = l ? '<div class="letraIn">' + l.map((x, i) => `<p class="lv${x[2] ? ' nuevo' : ''}" data-t="${x[0]}">${escHtml(x[1])}</p>`).join('') + '</div>' : '';
+  caja.scrollTop = 0;
+}
+function siguenLetra(t) {
+  const c = cola[actual], l = c && LETRAS[c[0]];
+  if (!l || letraOculta) return;
+  let k = -1;
+  for (let i = 0; i < l.length; i++) { if (l[i][0] - 0.3 <= t) k = i; else break; }
+  if (k === letraIdx) return;
+  letraIdx = k;
+  const caja = document.getElementById('letra'), ps = caja.querySelectorAll('.lv');
+  ps.forEach((p, i) => { p.classList.toggle('act', i === k); p.classList.toggle('pas', i < k); });
+  if (k >= 0 && ps[k]) caja.scrollTo({ top: ps[k].offsetTop - caja.clientHeight / 2 + ps[k].offsetHeight / 2, behavior: 'smooth' });
+  else caja.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function alternarLetra() { letraOculta = !letraOculta; pintarLetra(); siguenLetra(motor.tiempo()); }
+document.getElementById('letra').addEventListener('click', e => { const p = e.target.closest('.lv'); if (p) motor.ir(+p.dataset.t); });
 
 // Teclado decorativo de la pantalla "Sonando"
 document.getElementById('piano').innerHTML = '<i></i>'.repeat(7) +
@@ -612,7 +696,7 @@ addEventListener('touchstart', e => { const t = e.touches[0]; toque = { x:t.clie
 addEventListener('touchend', e => {
   if (!toque) return;
   const t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
-  const enVolumen = toque.en.closest && toque.en.closest('.vol, #ytCaja, .seek');
+  const enVolumen = toque.en.closest && toque.en.closest('.vol, #ytCaja, .seek, .letra');
   toque = null;
   if (enVolumen || dx < 80 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
   atras();
