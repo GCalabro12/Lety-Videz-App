@@ -108,6 +108,12 @@
   li .t { flex:1; }
   li .t b { display:block; font-family:var(--serif); font-size:1.35rem; font-weight:600; }
   li .t small { color:var(--gris); }
+  .sep { white-space:pre; }
+  @media (max-width:560px) { .sep { display:block; height:0; overflow:hidden; } }
+  .caratula, .sPortada { cursor:zoom-in; }
+  #portadaGrande { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #portadaGrande.on { display:flex; }
+  #portadaGrande img { max-width:96vw; max-height:96vh; object-fit:contain; border-radius:12px; }
   li .d { color:var(--gris); font-variant-numeric:tabular-nums; }
   li.sinvideo { cursor:default; opacity:.6; }
   li.sinvideo .d { font-size:.8rem; }
@@ -200,7 +206,7 @@
     <div class="top"><button onclick="cerrarSonar()">‹</button><span class="etq">Sonando</span></div>
     <h2 id="sT"></h2>
     <p class="cred" id="sC"></p>
-    <img class="sPortada" id="sPortada" alt="Portada">
+    <img class="sPortada" id="sPortada" alt="Portada" onclick="verPortada(this.src)">
     <div class="letra" id="letra" hidden></div>
     <div class="ctrl"><button onclick="prev()">⏮</button><button class="pp" id="sPP" onclick="toggle()">❚❚</button><button onclick="next()">⏭</button></div>
     <div class="seek">
@@ -226,7 +232,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.33';
+const VERSION = 'v1.34';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -424,17 +430,24 @@ function showList() {
     <p style="text-align:center;color:var(--gris);font-size:.8rem">${VERSION}</p>`;
 }
 
+// En pantallas estrechas cada rol («Voz: …», «Instrumento: …») empieza en su propio renglón
+const credHtml = s => s.split(' · ').join('<span class="sep"> · </span>');
+function verPortada(src) {
+  let v = document.getElementById('portadaGrande');
+  if (!v) { v = document.createElement('div'); v.id = 'portadaGrande'; v.innerHTML = '<img alt="Portada ampliada">'; v.onclick = () => v.classList.remove('on'); document.body.appendChild(v); }
+  v.querySelector('img').src = src; v.classList.add('on');
+}
 function showAlbum(n) {
   const d = DISCOS.find(x => x.n == n);
   if (!d) return showList();
   app.innerHTML = `
     <a class="volver" href="#">‹</a>
-    <img class="caratula" src="${portada(d)}" alt="Carátula">
+    <img class="caratula" src="${portada(d)}" alt="Carátula" onclick="verPortada(this.src)">
     <div class="cab"><h2>${d.titulo}</h2><p>${d.anio} · ${d.canciones.length} canciones</p>
     <button class="btn" onclick="tocarDisco(${d.n},0)">▷ Escuchar el disco</button></div>
     <ol>${d.canciones.map((c,i) => `
       <li data-i="${i}" data-id="${c[0] || ''}" ${c[0] ? `onclick="tocarDisco(${d.n},${i})"` : 'class="sinvideo"'}><span class="n">${i+1}</span>
-      <span class="t"><b>${c[1]}</b>${c[2] ? `<small>${c[2]}</small>` : ''}</span>
+      <span class="t"><b>${c[1]}</b>${c[2] ? `<small>${credHtml(c[2])}</small>` : ''}</span>
       <span class="d">${c[0] ? c[3] : 'Solo en CD'}</span></li>`).join('')}</ol>`;
   marcar();
 }
@@ -539,7 +552,7 @@ function play(i) {
   document.getElementById('miniT').textContent = '♪ ' + numDe(c) + '. ' + c[1];
   document.getElementById('mini').classList.add('on');
   document.getElementById('sT').textContent = numDe(c) + '. ' + c[1];
-  document.getElementById('sC').textContent = c[2] || 'Lety Vídez';
+  document.getElementById('sC').innerHTML = c[2] ? credHtml(c[2]) : 'Lety Vídez';
   document.getElementById('sDur').textContent = c[3];
   document.getElementById('sTiempo').textContent = '0:00';
   pintarOnda(0);
