@@ -80,8 +80,8 @@
   .filtroPanel .notaFiltro { margin:0 0 12px; }
   .grupoFiltro { font-family:var(--serif); font-size:1.25rem; font-weight:600; margin:14px 0 10px; }
   /* Código QR para abrir la app desde el móvil */
-  .qrCaja { text-align:center; margin:4px 0 16px; }
-  .qr { display:inline-block; width:190px; max-width:70%; padding:10px; background:#fff; border:2px solid var(--ebano); border-radius:14px; }
+  .qrCaja { text-align:center; margin:22px 0 16px; padding-top:2px; }
+  .qr { display:block; margin:0 auto; box-sizing:content-box; width:190px; max-width:70%; padding:10px; background:#fff; border:2px solid var(--ebano); border-radius:14px; }
   .qr svg { display:block; width:100%; height:auto; }
   .qrCaja p { margin:8px 0 0; color:var(--gris); font-size:.9rem; }
   /* Filtro por persona: quién canta o toca (Lety Vídez no aparece: está en todas) */
@@ -232,7 +232,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.34';
+const VERSION = 'v1.35';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
