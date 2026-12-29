@@ -194,9 +194,9 @@
   .gp-seal:hover { color:var(--burdeos); border-color:#8b5cf6; }
   @media (max-width:390px) { .sellos { gap:6px; } .pi-seal, .gp-seal { font-size:11px; gap:6px; padding:6px 9px; letter-spacing:0; } }
   /* Aviso de versión nueva: franja amarilla arriba que parpadea unos 10 s */
-  #avisoAct { position:fixed; top:0; left:0; right:0; z-index:9999; background:#facc15; color:#1f2937; text-align:center; font-weight:700; padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); animation:parpadeoAct .8s steps(2,start) infinite; }
+  #avisoAct { position:fixed; top:0; left:0; right:0; z-index:9999; background:#facc15; color:#1f2937; text-align:center; font-weight:700; padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); animation:parpadeoAct 1s linear infinite; }
   #avisoAct.quieto { animation:none; }
-  @keyframes parpadeoAct { 0% { opacity:1; } 50% { opacity:.35; } 100% { opacity:1; } }
+  @keyframes parpadeoAct { 0%, 49% { background:#facc15; } 50%, 100% { background:#fff6c2; } } /* siempre opaco: no se ven las teclas de detrás */
 </style>
 </head>
 <body>
@@ -236,7 +236,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.41';
+const VERSION = 'v1.42';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
