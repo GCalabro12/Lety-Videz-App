@@ -193,6 +193,10 @@
   .pi-seal:hover { color:var(--burdeos); border-color:var(--laton); }
   .gp-seal:hover { color:var(--burdeos); border-color:#8b5cf6; }
   @media (max-width:390px) { .sellos { gap:6px; } .pi-seal, .gp-seal { font-size:11px; gap:6px; padding:6px 9px; letter-spacing:0; } }
+  /* Aviso de versión nueva: franja amarilla arriba que parpadea unos 10 s */
+  #avisoAct { position:fixed; top:0; left:0; right:0; z-index:9999; background:#facc15; color:#1f2937; text-align:center; font-weight:700; padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); animation:parpadeoAct .8s steps(2,start) infinite; }
+  #avisoAct.quieto { animation:none; }
+  @keyframes parpadeoAct { 0% { opacity:1; } 50% { opacity:.35; } 100% { opacity:1; } }
 </style>
 </head>
 <body>
@@ -232,7 +236,7 @@
   <button id="instB" onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInst()">✕</button></div>
 
 <script>
-const VERSION = 'v1.38';
+const VERSION = 'v1.39';
 // Discos sacados del canal de YouTube @letyvidez4407 (listas de reproducción)
 // Formato de cada canción: [id de vídeo, título, créditos, duración]
 // id null = la canción está en el CD pero no en YouTube: sale en la lista, no se puede tocar
@@ -477,7 +481,7 @@ const QR_SVG = "<svg viewBox=\"0 0 35 35\" class=\"segno\"><path fill=\"#fff\" d
 // Botón «Actualizar la app». En Android basta con tirar de la pantalla hacia abajo, pero en iPhone/Safari
 // no existe ese gesto: el botón mira si hay una versión nueva publicada y, si la hay, vacía lo guardado y recarga.
 async function actualizarApp(b) {
-  const est = document.getElementById('actEstado');
+  const est = document.getElementById('actEstado') || { textContent: '' };
   b.disabled = true; b.textContent = '⏳ Buscando novedades…';
   try {
     const t = await fetch(location.pathname + '?x=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('red'); return r.text(); });
@@ -797,6 +801,23 @@ function route() {
 }
 addEventListener('hashchange', route);
 route();
+
+// Aviso al abrir la app si hay una versión nueva publicada (no hace nada sin conexión)
+async function avisarVersionNueva() {
+  try {
+    const t = await fetch(location.pathname + '?x=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('red'); return r.text(); });
+    const nueva = (t.match(/const VERSION = '([^']+)'/) || [])[1];
+    if (!nueva || nueva === VERSION || document.getElementById('avisoAct')) return;
+    const aviso = document.createElement('div');
+    aviso.id = 'avisoAct';
+    aviso.textContent = 'ACTUALIZAR LA APP · toca aquí (' + nueva + ')';
+    aviso.onclick = () => { aviso.remove(); actualizarApp(document.querySelector('.ayudaAct') || { disabled: false, textContent: '' }); };
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.classList.add('quieto'), 10000);
+  } catch (e) { /* sin conexión: no se muestra nada */ }
+}
+avisarVersionNueva();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) avisarVersionNueva(); }); // y al volver a la app
 </script>
 <!-- Cloudflare Web Analytics (visitas y país, sin cookies) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33996877b77d48f58c616fc276646ea8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
